@@ -1,0 +1,31 @@
+# Dockerfile for Celery worker
+FROM python:3.14-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install uv
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+# Copy dependency files
+COPY pyproject.toml .
+COPY README.md .
+COPY ruff.toml .
+COPY pyrightconfig.json .
+COPY uv.lock .
+
+# Install dependencies
+RUN uv sync --frozen --no-dev
+
+# Copy source code
+COPY worker/ worker/
+
+# Set environment variables
+ENV PYTHONPATH=/app
+ENV PYTHONUNBUFFERED=1
+
+CMD ["uv", "run", "celery", "-A", "worker.celery_app", "worker", "--loglevel=info"]

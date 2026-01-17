@@ -1,0 +1,171 @@
+# Ruff configuration for long-running-agents
+# https://docs.astral.sh/ruff/configuration/
+
+# Target Python version
+target-version = "py314"
+
+# Line length to match common formatters
+line-length = 100
+indent-width = 4
+
+# Exclude common non-source directories
+exclude = [
+    ".git",
+    ".git-rewrite",
+    ".mypy_cache",
+    ".pytype",
+    ".ruff_cache",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "__pypackages__",
+    "_build",
+    "build",
+    "dist",
+    "node_modules",
+    "alembic/versions",  # Auto-generated migrations
+]
+
+[lint]
+select = [
+    # Pyflakes - detect errors
+    "F",
+    # pycodestyle errors
+    "E",
+    # pycodestyle warnings
+    "W",
+    # isort - import sorting
+    "I",
+    # pep8-naming
+    "N",
+    # pyupgrade - modernize syntax
+    "UP",
+    # flake8-bugbear - common bugs
+    "B",
+    # flake8-simplify - simplification suggestions
+    "SIM",
+    # flake8-comprehensions - better comprehensions
+    "C4",
+    # flake8-datetimez - timezone aware datetime
+    "DTZ",
+    # flake8-print - no print statements
+    "T20",
+    # flake8-return - return statement issues
+    "RET",
+    # flake8-unused-arguments
+    "ARG",
+    # flake8-use-pathlib - prefer pathlib
+    "PTH",
+    # Ruff-specific rules
+    "RUF",
+    # flake8-async - async issues
+    "ASYNC",
+    # flake8-type-checking - TYPE_CHECKING blocks
+    "TCH",
+    # flake8-logging - logging best practices
+    "LOG",
+]
+
+ignore = [
+    # Allow non-lowercase variable names (common in ML/data science)
+    "N806",
+    # Allow boolean positional arguments in function calls (too strict)
+    "FBT003",
+    # Allow catching broad exceptions in some cases
+    "BLE001",
+    # Don't require self and cls to be first args (handled by type checker)
+    "N805",
+    # Allow print in specific cases (we have T20 enabled but can ignore per-file)
+    # "T201",
+]
+
+# Rules that are safe to auto-fix
+fixable = [
+    "I",      # isort
+    "F401",   # unused imports
+    "UP",     # pyupgrade
+    "C4",     # comprehensions
+    "RUF",    # ruff specific
+    "TCH",    # type checking imports
+]
+
+unfixable = [
+    # Don't auto-remove unused variables (might be intentional)
+    "F841",
+]
+
+# Regex for dummy variables that don't trigger unused warnings
+dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+[lint.per-file-ignores]
+# Tests can use assertions and don't need docstrings
+"tests/**/*.py" = [
+    "S101",    # assert is fine in tests
+    "ARG001",  # unused function arguments (fixtures)
+    "ARG002",  # unused method arguments
+    "D",       # docstrings not required in tests
+    "SIM117",  # nested with statements are fine in tests
+    "TC001",   # type checking imports not needed in tests
+]
+# Allow print in CLI entry points
+"**/main.py" = ["T201"]
+# Alembic migrations have specific patterns
+"alembic/**/*.py" = ["D", "INP001"]
+# Worker tasks have unused arguments required by Celery
+"worker/tasks/*.py" = [
+    "ARG001",  # self, tool_call_id required by Celery bind/callback
+    "ARG002",  # task_id, args, einfo required by Celery Task interface
+]
+
+[lint.isort]
+known-first-party = [
+    "long_running_agents",
+    "mcp_server",
+    "worker",
+]
+# Force single-line imports for clarity
+force-single-line = false
+# Combine as imports
+combine-as-imports = true
+# Section order
+section-order = [
+    "future",
+    "standard-library",
+    "third-party",
+    "first-party",
+    "local-folder",
+]
+
+[lint.flake8-bugbear]
+# Allow default mutable arguments for FastAPI/Pydantic (Field defaults)
+extend-immutable-calls = [
+    "fastapi.Depends",
+    "fastapi.Query",
+    "fastapi.Path",
+    "fastapi.Body",
+    "fastapi.Header",
+    "pydantic.Field",
+]
+
+[lint.flake8-type-checking]
+# Move type-only imports into TYPE_CHECKING blocks
+runtime-evaluated-base-classes = [
+    "pydantic.BaseModel",
+    "sqlalchemy.orm.DeclarativeBase",
+]
+
+[lint.flake8-unused-arguments]
+# Ignore unused self/cls (common in method overrides)
+ignore-variadic-names = true
+
+[format]
+# Use double quotes for strings
+quote-style = "double"
+# Use spaces for indentation
+indent-style = "space"
+# Respect magic trailing commas
+skip-magic-trailing-comma = false
+# Auto-detect line endings
+line-ending = "auto"
+# Format docstrings
+docstring-code-format = true

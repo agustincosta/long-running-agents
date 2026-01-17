@@ -1,0 +1,11 @@
+{
+    "python.analysis.extraPaths": [
+        "src"
+    ],
+    "python.analysis.typeCheckingMode": "basic"
+    ,
+    "editor.codeActionsOnSave": {
+        "source.organizeImports": "always"
+    },
+    "ruff.runOnSave": true
+}
